@@ -1,0 +1,393 @@
+<!-- Reschedule Form -->
+<div *ngIf="isAdded" class="card reschedule-card">
+  <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+    <h4 class="mb-0">Rescheduled Appointment</h4>
+  </div>
+
+  <div class="card-body">
+    <form class="mb-2" [formGroup]="itemForm" (ngSubmit)="onSubmit()">
+      <input type="hidden" formControlName="id" />
+
+      <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+          <label for="time" class="form-label">Appointment Time</label>
+          <input
+            type="datetime-local"
+            id="time"
+            formControlName="time"
+            class="form-control"
+            placeholder="Appointment Time"
+          />
+          <div
+            class="invalid-feedback d-block"
+            *ngIf="itemForm.get('time')?.invalid && (itemForm.get('time')?.dirty || itemForm.get('time')?.touched)"
+          >
+            Please choose appointment time.
+          </div>
+        </div>
+
+        <div class="col-md-3">
+          <button class="btn btn-primary btn-lift" type="submit">
+            Submit
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <div *ngIf="responseMessage" class="alert alert-success mt-3 mb-0" role="alert">
+      {{ responseMessage }}
+    </div>
+  </div>
+</div>
+
+<!-- Appointments Table -->
+<div class="card appointment-card mt-4">
+  <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+    <h4 class="mb-0">Appointments</h4>
+
+    <div class="searchbar">
+      <i class="bi bi-search"></i>
+      <input
+        type="search"
+        class="form-control"
+        placeholder="Search appointments"
+        (input)="searchAppointments($event)"
+      />
+    </div>
+  </div>
+
+  <div class="card-body p-0">
+    <div class="table-responsive table-sticky">
+      <table class="table table-hover table-nowrap align-middle mb-0 receptionist-table">
+        <thead class="table-light">
+          <tr>
+            <th class="text-muted fw-semibold small">Appointment ID</th>
+            <th class="text-muted fw-semibold small">Date</th>
+            <th class="text-muted fw-semibold small">Time</th>
+            <th class="text-muted fw-semibold small">Status</th>
+            <th class="text-muted fw-semibold small">Doctor</th>
+            <th class="text-muted fw-semibold small">Patient</th>
+            <th class="text-muted fw-semibold small text-end pe-4">Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let val of filteredAppointments$ | async">
+            <td class="text-900">{{ val.id }}</td>
+
+            <td class="text-900">
+              {{ val.appointmentTime | date: 'dd-MMM-yyyy' }}
+            </td>
+
+            <td class="text-900">
+              {{ val.appointmentTime | date: 'hh:mm a' }}
+            </td>
+
+            <td>
+              <span
+                class="chip"
+                [ngClass]="{
+                  'chip-success': (val.status || '').toLowerCase() === 'confirmed',
+                  'chip-warning': (val.status || '').toLowerCase() === 'pending',
+                  'chip-muted':   (val.status || '').toLowerCase() === 'cancelled'
+                }"
+              >
+                {{ val.status }}
+              </span>
+            </td>
+
+            <td>
+              <div class="d-flex flex-column">
+                <strong class="text-900">{{ val.doctor?.username }}</strong>
+                <small class="text-muted">{{ val.doctor?.email }}</small>
+              </div>
+            </td>
+
+            <td>
+              <div class="d-flex flex-column">
+                <strong class="text-900">{{ val.patient?.username }}</strong>
+                <small class="text-muted">{{ val.patient?.email }}</small>
+              </div>
+            </td>
+
+            <td class="text-end pe-4">
+              <button (click)="editAppointment(val)" class="btn btn-soft-warning btn-sm btn-lift">
+                Reschedule
+              </button>
+            </td>
+          </tr>
+
+          <!-- Empty state -->
+          <tr *ngIf="!(filteredAppointments$ | async)?.length">
+            <td colspan="7" class="text-center py-5">
+              <div class="empty-state">
+                <div class="empty-icon">📅</div>
+                <div class="empty-title">No appointments found</div>
+                <div class="empty-subtitle">Try adjusting your search.</div>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <nav class="mt-3 px-3">
+      <ul class="pagination pagination-sm mb-0 justify-content-end">
+        <li class="page-item" [class.disabled]="currentPage === 1" (click)="goToPage(1)">
+          <a class="page-link" href="javascript:void(0)">First</a>
+        </li>
+        <li class="page-item" [class.disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)">
+          <a class="page-link" href="javascript:void(0)">Previous</a>
+        </li>
+
+        <li
+          class="page-item"
+          *ngFor="let page of [].constructor(totalPages); let i = index"
+          [class.active]="i + 1 === currentPage"
+          (click)="goToPage(i + 1)"
+        >
+          <a class="page-link" href="javascript:void(0)">{{ i + 1 }}</a>
+        </li>
+
+        <li class="page-item" [class.disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)">
+          <a class="page-link" href="javascript:void(0)">Next</a>
+        </li>
+        <li class="page-item" [class.disabled]="currentPage === totalPages" (click)="goToPage(totalPages)">
+          <a class="page-link" href="javascript:void(0)">Last</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</div>
+
+
+
+
+// Theme tokens (reuse across pages for consistency)
+$brand-700: #0e3270;
+$brand-800: #0a2859;
+$muted-600: #8a94a6;
+$border-200: #e9edf4;
+
+$success-50: #ecfdf5;
+$success-600: #059669;
+
+$warning-50: #fff7ed;
+$warning-600: #c2410c;
+
+$muted-50: #f3f4f6;
+$muted-700: #374151;
+
+/* Cards */
+.appointment-card,
+.reschedule-card {
+  border: 1px solid $border-200;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+
+  .card-header {
+    background: #fff;
+    border-bottom: 1px solid $border-200;
+    padding: 14px 18px;
+  }
+
+  .card-body {
+    background: #fff;
+  }
+}
+
+/* Search bar */
+.searchbar {
+  position: relative;
+  width: 280px;
+  max-width: 100%;
+
+  i.bi-search {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    transform: translateY(-50%);
+    color: $muted-600;
+    pointer-events: none;
+  }
+
+  .form-control {
+    height: 40px;
+    padding-left: 36px;
+    border-radius: 999px;
+    border: 1px solid $border-200;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+
+    &::placeholder {
+      color: #b3bccb;
+    }
+
+    &:focus {
+      border-color: $brand-700;
+      box-shadow: 0 0 0 0.2rem rgba(14, 50, 112, 0.12);
+    }
+  }
+}
+
+/* Sticky header */
+.table-sticky thead th {
+  position: sticky;
+  top: 0;
+  background: #fff;
+  z-index: 1;
+}
+
+/* Table styling */
+.receptionist-table {
+  --row-hover: #eef5ff;
+  --row-alt: #f9fbff;
+
+  thead th {
+    font-size: 0.75rem;
+    letter-spacing: 0.2px;
+    color: $muted-600 !important;
+    border-bottom-color: $border-200;
+    padding: 12px 16px;
+    white-space: nowrap;
+  }
+
+  tbody td {
+    padding: 14px 16px;
+    vertical-align: middle;
+    border-top-color: $border-200;
+  }
+
+  tbody tr:nth-child(even) {
+    background-color: var(--row-alt);
+  }
+
+  tbody tr:hover {
+    background-color: var(--row-hover);
+  }
+
+  .text-900 {
+    color: #0b1b3f;
+  }
+}
+
+/* Status chips */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  border: 1px solid transparent;
+  user-select: none;
+  transition: transform 0.12s ease;
+}
+
+.chip:hover {
+  transform: translateY(-1px);
+}
+
+.chip-success {
+  background: $success-50;
+  color: $success-600;
+  border-color: rgba($success-600, 0.2);
+}
+
+.chip-warning {
+  background: $warning-50;
+  color: $warning-600;
+  border-color: rgba($warning-600, 0.2);
+}
+
+.chip-muted {
+  background: $muted-50;
+  color: $muted-700;
+  border-color: rgba($muted-700, 0.2);
+}
+
+/* Buttons with smooth micro-interactions */
+.btn-lift {
+  transition: transform 0.12s ease, box-shadow 0.2s ease;
+}
+
+.btn-lift:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(14, 50, 112, 0.18);
+}
+
+/* Soft buttons */
+.btn-soft-warning {
+  background: #fff7ed;
+  color: #9a3412;
+  border: 1px solid #fde3c7;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-weight: 600;
+
+  &:hover {
+    background: #ffedd5;
+  }
+}
+
+.btn-primary {
+  background: $brand-700;
+  border-color: $brand-700;
+  border-radius: 10px;
+  font-weight: 600;
+
+  &:hover {
+    background: $brand-800;
+    border-color: $brand-800;
+  }
+}
+
+/* Pagination transitions */
+.pagination .page-item .page-link {
+  border-radius: 8px;
+  border: 1px solid $border-200;
+  color: #1f2937;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.08s ease, box-shadow 0.18s ease;
+}
+
+.pagination .page-item:not(.disabled) .page-link:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(14, 50, 112, 0.12);
+  border-color: rgba(14, 50, 112, 0.2);
+}
+
+.pagination .page-item.active .page-link {
+  background-color: $brand-700;
+  border-color: $brand-700;
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(14, 50, 112, 0.25);
+}
+
+.pagination .page-item.disabled .page-link {
+  color: #9ca3af;
+  background-color: #f3f4f6;
+  border-color: $border-200;
+}
+
+/* Form validation alignment */
+.invalid-feedback {
+  font-size: 0.8rem;
+}
+
+/* Empty state visuals */
+.empty-state {
+  .empty-icon {
+    font-size: 32px;
+    margin-bottom: 6px;
+  }
+  .empty-title {
+    font-weight: 600;
+    color: #0b1b3f;
+  }
+  .empty-subtitle {
+    color: $muted-600;
+    font-size: 0.9rem;
+  }
+}
