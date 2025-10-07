@@ -328,4 +328,151 @@ $muted-700: #374151;
     color: $muted-600;
     font-size: 0.9rem;
   }
+
 }
+
+
+
+Directory structure:
+└── codefly2-health-care/
+    ├── initialize-github.sh
+    ├── package.json
+    ├── resolv.sh
+    ├── client/
+    │   ├── angular.json
+    │   ├── config.json
+    │   ├── Help.md
+    │   ├── karma.conf.js
+    │   ├── output-frontend.xml
+    │   ├── package-lock.json
+    │   ├── package.json
+    │   ├── prebuild.sh
+    │   ├── protractor.conf.js
+    │   ├── tsconfig.app.json
+    │   ├── tsconfig.json
+    │   ├── tsconfig.spec.json
+    │   ├── .editorconfig
+    │   ├── .gitignore
+    │   └── src/
+    │       ├── index.html
+    │       ├── main.ts
+    │       ├── polyfills.ts
+    │       ├── styles.scss
+    │       ├── test.ts
+    │       ├── app/
+    │       │   ├── app-routing.module.ts
+    │       │   ├── app.component.html
+    │       │   ├── app.component.scss
+    │       │   ├── app.component.ts
+    │       │   ├── app.module.ts
+    │       │   ├── about/
+    │       │   │   ├── about.component.html
+    │       │   │   ├── about.component.scss
+    │       │   │   └── about.component.ts
+    │       │   ├── dashbaord/
+    │       │   │   ├── dashbaord.component.html
+    │       │   │   ├── dashbaord.component.scss
+    │       │   │   └── dashbaord.component.ts
+    │       │   ├── doctor-appointment/
+    │       │   │   ├── doctor-appointment.component.html
+    │       │   │   ├── doctor-appointment.component.scss
+    │       │   │   └── doctor-appointment.component.ts
+    │       │   ├── doctor-availability/
+    │       │   │   ├── doctor-availability.component.html
+    │       │   │   ├── doctor-availability.component.scss
+    │       │   │   └── doctor-availability.component.ts
+    │       │   ├── landing/
+    │       │   │   ├── landing.component.html
+    │       │   │   ├── landing.component.scss
+    │       │   │   └── landing.component.ts
+    │       │   ├── login/
+    │       │   │   ├── login.component.html
+    │       │   │   ├── login.component.scss
+    │       │   │   └── login.component.ts
+    │       │   ├── patient-appointment/
+    │       │   │   ├── patient-appointment.component.html
+    │       │   │   ├── patient-appointment.component.scss
+    │       │   │   └── patient-appointment.component.ts
+    │       │   ├── receptionist-appointments/
+    │       │   │   ├── receptionist-appointments.component.html
+    │       │   │   ├── receptionist-appointments.component.scss
+    │       │   │   └── receptionist-appointments.component.ts
+    │       │   ├── receptionist-schedule-appointments/
+    │       │   │   ├── receptionist-schedule-appointments.component.html
+    │       │   │   ├── receptionist-schedule-appointments.component.scss
+    │       │   │   └── receptionist-schedule-appointments.component.ts
+    │       │   ├── registration/
+    │       │   │   ├── registration.component.html
+    │       │   │   ├── registration.component.scss
+    │       │   │   └── registration.component.ts
+    │       │   └── schedule-appointment/
+    │       │       ├── schedule-appointment.component.html
+    │       │       ├── schedule-appointment.component.scss
+    │       │       └── schedule-appointment.component.ts
+   
+
+
+    │       ├── environments/
+    │       │   ├── environment.development.ts
+    │       │   └── environment.ts
+    │       ├── services/
+    │       │   ├── auth.service.ts
+    │       │   └── http.service.ts
+    │       └── tests/
+    │           ├── doctor-appointment.component.spec.ts
+    │           ├── doctor-availability.component.spec.ts
+    │           ├── http.service.spec.ts
+    │           ├── login.component.spec.ts
+    │           ├── patient-appointment.component.spec.ts
+    │           ├── receptionist-appointments.component.spec.ts
+    │           ├── receptionist-schedule-appointments.component.spec.ts
+    │           ├── registration.component.spec.ts
+    │           └── schedule-appointment.component.spec.ts
+    ├── server/
+    │   ├── java-prebuild.sh
+    │   ├── mvnw
+    │   ├── mvnw.cmd
+    │   ├── pom.xml
+    │   ├── src/
+    │   │   ├── main/
+    │   │   │   ├── java/
+    │   │   │   │   └── com/
+    │   │   │   │       └── wecp/
+    │   │   │   │           └── healthcare_appointment_management_system/
+    │   │   │   │               ├── HealthcareAppointmentManagementSystemApplication.java
+    │   │   │   │               ├── config/
+    │   │   │   │               │   ├── Configurations.java
+    │   │   │   │               │   └── SecurityConfig.java
+    │   │   │   │               ├── controller/
+    │   │   │   │               │   ├── DoctorController.java
+    │   │   │   │               │   ├── PatientController.java
+    │   │   │   │               │   ├── ReceptionistController.java
+    │   │   │   │               │   └── RegisterAndLoginController.java
+    │   │   │   │               ├── dto/
+    │   │   │   │               │   ├── LoginRequest.java
+    │   │   │   │               │   ├── LoginResponse.java
+    │   │   │   │               │   └── TimeDto.java
+    │   │   │   │               ├── entity/
+    │   │   │   │               │   ├── Appointment.java
+    │   │   │   │               │   ├── Doctor.java
+    │   │   │   │               │   ├── MedicalRecord.java
+    │   │   │   │               │   ├── Patient.java
+    │   │   │   │               │   ├── Receptionist.java
+    │   │   │   │               │   └── User.java
+    │   │   │   │               ├── jwt/
+    │   │   │   │               │   ├── JwtRequestFilter.java
+    │   │   │   │               │   └── JwtUtil.java
+    │   │   │   │               ├── repository/
+    │   │   │   │               │   ├── AppointmentRepository.java
+    │   │   │   │               │   ├── DoctorRepository.java
+    │   │   │   │               │   ├── MedicalRecordRepository.java
+    │   │   │   │               │   ├── PatientRepository.java
+    │   │   │   │               │   ├── ReceptionistRepository.java
+    │   │   │   │               │   └── UserRepository.java
+    │   │   │   │               └── service/
+    │   │   │   │                   ├── AppointmentService.java
+    │   │   │   │                   ├── DoctorService.java
+    │   │   │   │                   ├── MedicalRecordService.java
+    │   │   │   │                   └── UserService.java
+    │   │   │   └── resources/
+    │   │   │       └── application.properties
